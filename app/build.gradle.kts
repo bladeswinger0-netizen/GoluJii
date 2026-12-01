@@ -23,6 +23,7 @@ android {
     }
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -41,11 +42,20 @@ android {
 }
 
 dependencies {
+    implementation("io.coil-kt:coil-compose:2.7.0")
+    implementation("androidx.media3:media3-exoplayer-dash:1.8.1")
+    implementation("androidx.media3:media3-exoplayer-hls:1.8.1")
     val composeBom = platform("androidx.compose:compose-bom:2025.10.00")
     val roomVersion = "2.8.4"
 
     implementation(composeBom)
     androidTestImplementation(composeBom)
+
+    // YouTube and other supported video-source extraction
+    implementation("com.github.teamnewpipe:NewPipeExtractor:v0.27.1")
+
+    // NIO compatibility for NewPipeExtractor on minSdk 26
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
 
     implementation("androidx.core:core-ktx:1.17.0")
     implementation("androidx.activity:activity-compose:1.12.0")

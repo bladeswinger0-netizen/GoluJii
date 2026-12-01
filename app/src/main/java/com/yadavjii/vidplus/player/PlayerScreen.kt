@@ -1,6 +1,6 @@
 package com.yadavjii.vidplus.player
 
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -18,11 +18,17 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.UUID
 
+@androidx.media3.common.util.UnstableApi
 @Composable
 fun PlayerScreen(
-    initialUrl: String? = null,
     repository: VidPlayRepository,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    initialUrl: String? = null,
+    initialSourceUrl: String? = initialUrl,
+    initialTitle: String? = null,
+    initialUploader: String? = null,
+    initialThumbnailUrl: String? = null,
+    initialDurationMs: Long? = null
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -44,7 +50,31 @@ fun PlayerScreen(
     }
 
     val player = remember {
-        ExoPlayer.Builder(context).build()
+        VidPlayMediaConfig.buildPlayer(context)
+    }
+
+    var qualityMenuExpanded by remember { mutableStateOf(false) }
+    var selectedQuality by remember { mutableStateOf("Auto (up to 4K)") }
+
+    fun applySelectedQuality(label: String) {
+        val maxHeight = when (label) {
+            "2160p (4K)" -> 2160
+            "1440p" -> 1440
+            "1080p" -> 1080
+            "720p" -> 720
+            "480p" -> 480
+            "360p" -> 360
+            else -> 2160
+        }
+
+        player.trackSelectionParameters =
+            player.trackSelectionParameters
+                .buildUpon()
+                .setMaxVideoSize(3840, maxHeight)
+                .build()
+
+        selectedQuality = label
+        qualityMenuExpanded = false
     }
 
     DisposableEffect(player) {
@@ -76,38 +106,49 @@ fun PlayerScreen(
         }
     }
 
-    fun playMedia(value: String) {
+    fun playMedia(
+        value: String,
+        stableSourceUrl: String = value,
+        titleOverride: String? = null,
+        uploaderOverride: String? = null,
+        thumbnailOverride: String? = null,
+        durationOverrideMs: Long? = null
+    ) {
         val trimmed = value.trim()
-        val uri = Uri.parse(trimmed)
+        val stableSource = stableSourceUrl.trim()
+        val uri = trimmed.toUri()
+        val sourceUri = stableSource.toUri()
         val scheme = uri.scheme?.lowercase()
+        val sourceHost = sourceUri.host?.lowercase().orEmpty()
 
         if (scheme !in listOf("https", "http", "content", "file")) {
             status = "Enter a valid media URL or local media URI."
             return
         }
 
-        val host = uri.host?.lowercase().orEmpty()
-        if (
-            host == "youtu.be" ||
-            host == "youtube.com" ||
-            host.endsWith(".youtube.com")
-        ) {
-            status = "YouTube links require the official YouTube playback route. This direct-media player cannot play webpage links."
+        val isYouTubeSource =
+            sourceHost == "youtu.be" ||
+            sourceHost == "youtube.com" ||
+            sourceHost.endsWith(".youtube.com")
+
+        if (isYouTubeSource && trimmed == stableSource) {
+            status = "YouTube links must be resolved before playback."
             return
         }
 
         val videoId = UUID.nameUUIDFromBytes(
-            trimmed.toByteArray(Charsets.UTF_8)
+            stableSource.toByteArray(Charsets.UTF_8)
         ).toString()
 
-        val title = uri.lastPathSegment
-            ?.substringBefore("?")
-            ?.takeIf { it.isNotBlank() }
+        val title = titleOverride?.takeIf { it.isNotBlank() }
+            ?: uri.lastPathSegment?.substringBefore("?")?.takeIf { it.isNotBlank() }
             ?: uri.host
-            ?: "Local video"
+            ?: "Video"
 
-        val sourceType = when (scheme) {
-            "content", "file" -> "LOCAL"
+        val sourceType = when {
+            isYouTubeSource -> "YOUTUBE"
+            sourceUri.scheme.equals("content", true) ||
+                sourceUri.scheme.equals("file", true) -> "LOCAL"
             else -> "DIRECT_URL"
         }
 
@@ -118,12 +159,12 @@ fun PlayerScreen(
                 repository.saveVideo(
                     VideoEntity(
                         id = videoId,
-                        title = existing?.title ?: title,
-                        sourceUrl = trimmed,
+                        title = title,
+                        sourceUrl = stableSource,
                         sourceType = sourceType,
-                        channelName = existing?.channelName,
-                        thumbnailUrl = existing?.thumbnailUrl,
-                        durationMs = existing?.durationMs ?: 0L,
+                        channelName = uploaderOverride ?: existing?.channelName,
+                        thumbnailUrl = thumbnailOverride ?: existing?.thumbnailUrl,
+                        durationMs = durationOverrideMs ?: existing?.durationMs ?: 0L,
                         addedAt = existing?.addedAt ?: System.currentTimeMillis(),
                         lastPlayedAt = existing?.lastPlayedAt ?: 0L,
                         lastPositionMs = existing?.lastPositionMs ?: 0L,
@@ -137,12 +178,10 @@ fun PlayerScreen(
                 status = "Preparing media…"
 
                 val savedPosition = existing?.lastPositionMs ?: 0L
-                val resumePosition =
-                    if (savedPosition > 0L) savedPosition else 0L
 
                 player.setMediaItem(
-                    MediaItem.fromUri(uri),
-                    resumePosition
+                    VidPlayMediaConfig.mediaItem(uri),
+                    savedPosition.coerceAtLeast(0L)
                 )
                 player.prepare()
                 player.playWhenReady = true
@@ -152,9 +191,23 @@ fun PlayerScreen(
         }
     }
 
-    LaunchedEffect(initialUrl) {
+    LaunchedEffect(
+        initialUrl,
+        initialSourceUrl,
+        initialTitle,
+        initialUploader,
+        initialThumbnailUrl,
+        initialDurationMs
+    ) {
         if (!initialUrl.isNullOrBlank()) {
-            playMedia(initialUrl)
+            playMedia(
+                value = initialUrl,
+                stableSourceUrl = initialSourceUrl ?: initialUrl,
+                titleOverride = initialTitle,
+                uploaderOverride = initialUploader,
+                thumbnailOverride = initialThumbnailUrl,
+                durationOverrideMs = initialDurationMs
+            )
         }
     }
 
@@ -233,6 +286,35 @@ fun PlayerScreen(
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
         )
+
+        Box(modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(
+                onClick = { qualityMenuExpanded = true },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Playback quality: $selectedQuality")
+            }
+
+            DropdownMenu(
+                expanded = qualityMenuExpanded,
+                onDismissRequest = { qualityMenuExpanded = false }
+            ) {
+                listOf(
+                    "Auto (up to 4K)",
+                    "2160p (4K)",
+                    "1440p",
+                    "1080p",
+                    "720p",
+                    "480p",
+                    "360p"
+                ).forEach { quality ->
+                    DropdownMenuItem(
+                        text = { Text(quality) },
+                        onClick = { applySelectedQuality(quality) }
+                    )
+                }
+            }
+        }
 
         Text(
             status,
