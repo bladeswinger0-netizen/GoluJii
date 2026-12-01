@@ -1,7 +1,21 @@
+import org.gradle.api.GradleException
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+
+val releaseStoreFile = providers.gradleProperty("AY_VIDPLAY_STORE_FILE").orNull
+val releaseStorePassword = providers.gradleProperty("AY_VIDPLAY_STORE_PASSWORD").orNull
+val releaseKeyAlias = providers.gradleProperty("AY_VIDPLAY_KEY_ALIAS").orNull
+val releaseKeyPassword = providers.gradleProperty("AY_VIDPLAY_KEY_PASSWORD").orNull
+
+val releaseSigningReady = listOf(
+    releaseStoreFile,
+    releaseStorePassword,
+    releaseKeyAlias,
+    releaseKeyPassword
+).all { !it.isNullOrBlank() }
 
 android {
     namespace = "com.yadavjii.vidplus"
@@ -15,20 +29,43 @@ android {
         versionName = "0.5.0"
     }
 
+    signingConfigs {
+        if (releaseSigningReady) {
+            create("release") {
+                storeFile = file(releaseStoreFile!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Signing is configured outside this repository. See docs/BUILD.md.
+            if (releaseSigningReady) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = false
         }
     }
 
-    // Java and Kotlin must target the same JVM version or the build stops.
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
     kotlinOptions {
         jvmTarget = "17"
+    }
+}
+
+tasks.configureEach {
+    if (name == "assembleRelease" || name == "packageRelease") {
+        doFirst {
+            if (!releaseSigningReady) {
+                throw GradleException("Release signing is not configured.")
+            }
+        }
     }
 }
 

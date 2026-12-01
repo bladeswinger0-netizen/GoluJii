@@ -68,3 +68,61 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+  release:
+    name: AY+ VidPlay — signed release APK
+    runs-on: ubuntu-latest
+    needs: verify
+    if: github.event_name == 'workflow_dispatch'
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Install Android platform
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Restore private signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.AY_VIDPLAY_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_BASE64"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/ay-vidplay-release.jks"
+          test -s "$RUNNER_TEMP/ay-vidplay-release.jks"
+          chmod 600 "$RUNNER_TEMP/ay-vidplay-release.jks"
+
+      - name: Build signed release APK
+        env:
+          ORG_GRADLE_PROJECT_AY_VIDPLAY_STORE_FILE: ${{ runner.temp }}/ay-vidplay-release.jks
+          ORG_GRADLE_PROJECT_AY_VIDPLAY_STORE_PASSWORD: ${{ secrets.AY_VIDPLAY_STORE_PASSWORD }}
+          ORG_GRADLE_PROJECT_AY_VIDPLAY_KEY_ALIAS: ayvidplay
+          ORG_GRADLE_PROJECT_AY_VIDPLAY_KEY_PASSWORD: ${{ secrets.AY_VIDPLAY_STORE_PASSWORD }}
+        run: |
+          ./gradlew --no-daemon --stacktrace :app:lintRelease :app:assembleRelease
+
+      - name: Verify APK signature
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
+          sha256sum "$APK"
+
+      - name: Upload signed release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AYPlusVidPlay-0.5.0-release
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
