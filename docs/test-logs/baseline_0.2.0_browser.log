@@ -1,0 +1,44 @@
+PASS home shows demo videos
+PASS explore topic shelves
+PASS local search suggestions appear
+PASS topic suggestion opens filtered Home
+FAIL shorts shelf visible
+PASS no sideways scroll: home
+PASS no sideways scroll: explore
+PASS no sideways scroll: shorts
+PASS no sideways scroll: library
+PASS no sideways scroll: prefs
+PASS no sideways scroll: subs
+PASS no sideways scroll: watch-d1
+PASS no sideways scroll: channel-c1
+PASS local preference signal recorded
+PASS learning can be paused
+PASS incognito clears history
+PASS OLED preference applies
+PASS accent preference applies
+FAIL off: no shorts on home
+FAIL off: tab hidden
+FAIL off: shorts route blocked
+FAIL off: direct short blocked
+FAIL off: none on search-demo
+FAIL off: none on channel-c1
+FAIL off: none on watch-d1
+PASS off: none on library
+FAIL setting persists
+FAIL on: shorts feed works
+PASS subscription feed
+FAIL history and likes saved
+PASS search
+FAIL recent search suggestion persists
+PASS pasted link plays without key
+FAIL off: pasted short blocked
+FAIL live: shorts filtered
+PASS live: titles escaped
+PASS live: player
+PASS live: comments
+FAIL live: shorts feed
+FAIL live: channel
+PASS quota error explained
+PASS no script errors
+[]
+16 failed

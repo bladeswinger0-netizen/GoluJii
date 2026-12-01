@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AY+ VidPlay</string>
+    <string name="no_browser">No app can open this link.</string>
+    <string name="no_video_link">No YouTube video or playlist link found.</string>
+</resources>

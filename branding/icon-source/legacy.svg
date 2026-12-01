@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="18 18 72 72"><defs>
+<linearGradient id="bgl" x1="0.15" y1="0" x2="0.85" y2="1">
+  <stop offset="0" stop-color="#2a2358"/><stop offset=".55" stop-color="#16122e"/><stop offset="1" stop-color="#0a0815"/>
+</linearGradient>
+<radialGradient id="glow" cx="56" cy="57" r="46" gradientUnits="userSpaceOnUse">
+  <stop offset="0" stop-color="#ff8a2e" stop-opacity=".78"/>
+  <stop offset=".35" stop-color="#f0486a" stop-opacity=".34"/>
+  <stop offset=".7" stop-color="#7b3cff" stop-opacity=".12"/>
+  <stop offset="1" stop-color="#7b3cff" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="core" cx="58" cy="56" r="24" gradientUnits="userSpaceOnUse">
+  <stop offset="0" stop-color="#ffd25a" stop-opacity=".5"/><stop offset="1" stop-color="#ffb21e" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="vig" cx="54" cy="54" r="76" gradientUnits="userSpaceOnUse">
+  <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/>
+</radialGradient>
+
+<linearGradient id="lo" x1="40.0" y1="79.0" x2="82.0" y2="29.0" gradientUnits="userSpaceOnUse">
+  <stop offset="0" stop-color="#ff5f48"/><stop offset=".55" stop-color="#ff8a33"/><stop offset="1" stop-color="#ffa224"/>
+</linearGradient>
+<linearGradient id="up" x1="40.0" y1="29.0" x2="82.0" y2="57.0" gradientUnits="userSpaceOnUse">
+  <stop offset="0" stop-color="#ffe680"/><stop offset=".55" stop-color="#ffc233"/><stop offset="1" stop-color="#ffab1f"/>
+</linearGradient>
+<linearGradient id="hi" x1="40.0" y1="29.0" x2="73.6" y2="62.0" gradientUnits="userSpaceOnUse">
+  <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".5" stop-color="#fff6cf" stop-opacity=".25"/><stop offset="1" stop-color="#fff6cf" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="sh" x1="0" y1="79.0" x2="82.0" y2="65.0" gradientUnits="userSpaceOnUse">
+  <stop offset="0" stop-color="#7a1a2a" stop-opacity=".55"/><stop offset="1" stop-color="#7a1a2a" stop-opacity="0"/>
+</linearGradient>
+<radialGradient id="gloss" cx="49.0" cy="37.0" r="22" gradientUnits="userSpaceOnUse">
+  <stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="spk2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf2"/><stop offset="1" stop-color="#ffd978"/></linearGradient>
+<clipPath id="tri"><path d="M50.278 35.118 A6.800 6.800 0 0 0 40.000 40.961 L40.000 67.039 A6.800 6.800 0 0 0 50.278 72.882 L72.183 59.843 A6.800 6.800 0 0 0 72.183 48.157 Z"/></clipPath>
+<filter id="b1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+<filter id="b2" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="b3" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.2"/></filter>
+<clipPath id="mask"><rect x="18" y="18" width="72" height="72" rx="17"/></clipPath></defs><g clip-path="url(#mask)">
+<rect width="108" height="108" fill="url(#bgl)"/>
+<rect width="108" height="108" fill="url(#glow)"/>
+<g fill="none" stroke="#ffc15a" transform="translate(56.00 54.00)">
+  <circle r="31" stroke-opacity=".13" stroke-width=".4"/>
+  <circle r="42" stroke-opacity=".07" stroke-width=".35"/>
+</g>
+<rect width="108" height="108" fill="url(#core)"/>
+<rect width="108" height="108" fill="url(#vig)"/>
+
+<g>
+  <path d="M50.278 35.118 A6.800 6.800 0 0 0 40.000 40.961 L40.000 67.039 A6.800 6.800 0 0 0 50.278 72.882 L72.183 59.843 A6.800 6.800 0 0 0 72.183 48.157 Z" fill="#ff6a3d" opacity=".6" filter="url(#b2)" transform="translate(0 2)"/>
+  <path d="M50.278 35.118 A6.800 6.800 0 0 0 40.000 40.961 L40.000 67.039 A6.800 6.800 0 0 0 50.278 72.882 L72.183 59.843 A6.800 6.800 0 0 0 72.183 48.157 Z" fill="#05030d" opacity=".6" filter="url(#b1)" transform="translate(1.4 3.6)"/>
+  <path d="M50.278 35.118 A6.800 6.800 0 0 0 40.000 40.961 L40.000 67.039 A6.800 6.800 0 0 0 50.278 72.882 L72.183 59.843 A6.800 6.800 0 0 0 72.183 48.157 Z" fill="url(#lo)"/>
+  <g clip-path="url(#tri)">
+    <path d="M20.00 61.38 L102.00 51.62 L102.00 9.00 L20.00 9.00 Z" fill="url(#up)"/>
+    <rect x="38.0" y="27.0" width="46.0" height="54.0" fill="url(#gloss)"/>
+    <path d="M41.20 58.86 L78.40 54.43" stroke="#a83a12" stroke-opacity=".30" stroke-width="1" stroke-linecap="round" fill="none" transform="translate(0 .8)"/>
+    <path d="M41.20 58.86 L78.40 54.43" stroke="#fff6d8" stroke-opacity=".6" stroke-width=".5" stroke-linecap="round" fill="none"/>
+    <path d="M50.278 35.118 A6.800 6.800 0 0 0 40.000 40.961 L40.000 67.039 A6.800 6.800 0 0 0 50.278 72.882 L72.183 59.843 A6.800 6.800 0 0 0 72.183 48.157 Z" fill="none" stroke="url(#sh)" stroke-width="2.6"/>
+    <path d="M50.278 35.118 A6.800 6.800 0 0 0 40.000 40.961 L40.000 67.039 A6.800 6.800 0 0 0 50.278 72.882 L72.183 59.843 A6.800 6.800 0 0 0 72.183 48.157 Z" fill="none" stroke="url(#hi)" stroke-width="1.1"/>
+  </g>
+  <g filter="url(#b3)" opacity=".85"><rect x="62.40" y="30.25" width="13.20" height="3.50" rx="1.75" fill="#ffc94a"/><rect x="67.25" y="25.40" width="3.50" height="13.20" rx="1.75" fill="#ffc94a"/></g>
+  <g><rect x="62.40" y="30.25" width="13.20" height="3.50" rx="1.75" fill="url(#spk2)"/><rect x="67.25" y="25.40" width="3.50" height="13.20" rx="1.75" fill="url(#spk2)"/></g>
+</g>
+</g></svg>

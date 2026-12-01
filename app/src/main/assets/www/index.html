@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.youtube.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; connect-src https://www.googleapis.com; frame-src https://www.youtube.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>AY+ VidPlay</title>
+<meta name="theme-color" content="#0e0c1a">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!--APP-->
+<header class="top">
+  <a class="brand" href="#home" aria-label="AY+ VidPlay home"><span class="mark">A</span><span class="word">AY+ VidPlay</span></a>
+  <form id="searchForm" role="search">
+    <div class="search-wrap"><input id="q" type="search" placeholder="Search or paste a video link" aria-label="Search or paste a video link" autocomplete="off" aria-controls="searchSuggestions" aria-expanded="false"><div id="searchSuggestions" class="suggestions" role="listbox" hidden></div></div>
+    <button type="submit" aria-label="Search"></button>
+  </form>
+</header>
+<nav id="nav" aria-label="Main"></nav>
+<main id="view" tabindex="-1"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<!--/APP-->
+<script src="js/shorts-zero.js"></script>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/store.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
